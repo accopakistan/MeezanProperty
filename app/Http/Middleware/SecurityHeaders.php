@@ -64,6 +64,12 @@ class SecurityHeaders
         return $response;
     }
 
+    /** Google Tag Manager runs on the live site only, and only when a container ID is set. */
+    public static function gtmEnabled(): bool
+    {
+        return app()->environment('production') && filled(config('meezan.seo.gtm_id'));
+    }
+
     protected function policy(?string $nonce): string
     {
         $tiles = $this->origin(config('meezan.map.tile_url'));
@@ -71,16 +77,19 @@ class SecurityHeaders
         $storage = $this->origin(config('filesystems.disks.public.url'));
         // MapLibre fetches its style, vector/raster tiles, fonts and sprites with fetch().
         $mapSources = trim($tiles.' '.$style);
+        // Google Tag Manager and the Google Analytics tags it loads.
+        $gtm = static::gtmEnabled() ? 'https://www.googletagmanager.com' : '';
+        $gtmData = static::gtmEnabled() ? 'https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com' : '';
 
         return implode('; ', [
             "default-src 'self'",
-            trim("script-src 'self' ".($nonce ? "'nonce-{$nonce}'" : '')),
+            trim("script-src 'self' ".($nonce ? "'nonce-{$nonce}'" : '')." {$gtm}"),
             // Leaflet and a few components set element styles at runtime. No nonce
             // here: a nonce would make browsers ignore 'unsafe-inline' for styles.
             "style-src 'self' 'unsafe-inline' https://fonts.bunny.net",
             "font-src 'self' https://fonts.bunny.net data:",
-            trim("img-src 'self' data: blob: {$tiles} {$style} {$storage}"),
-            trim("connect-src 'self' {$mapSources}"),
+            trim("img-src 'self' data: blob: {$tiles} {$style} {$storage} {$gtmData}"),
+            trim("connect-src 'self' {$mapSources} {$gtmData}"),
             // MapLibre's tile worker (same-origin module; blob: when assets are on another origin).
             "worker-src 'self' blob:",
             "frame-ancestors 'self'",

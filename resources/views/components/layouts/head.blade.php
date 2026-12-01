@@ -50,6 +50,15 @@
 @if (config('meezan.seo.bing_site_verification'))
     <meta name="msvalidate.01" content="{{ config('meezan.seo.bing_site_verification') }}">
 @endif
+@if (\App\Http\Middleware\SecurityHeaders::gtmEnabled())
+    {{-- Google Tag Manager. The nonce lets it run under the Content-Security-Policy. --}}
+    <script async src="https://www.googletagmanager.com/gtm.js?id={{ config('meezan.seo.gtm_id') }}" nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}"></script>
+    <script nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+    </script>
+@endif
 <meta name="theme-color" content="#321064">
 <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="48x48">
 <link rel="icon" href="{{ asset('images/logo/meezan-icon-32.png') }}" type="image/png" sizes="32x32">

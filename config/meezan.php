@@ -622,6 +622,8 @@ return [
         // Not secret; printed as <meta> tags only when set.
         'google_site_verification' => env('MEEZAN_GOOGLE_SITE_VERIFICATION'),
         'bing_site_verification' => env('MEEZAN_BING_SITE_VERIFICATION'),
+        // Google Tag Manager container, loaded on the live site only (production environment).
+        'gtm_id' => env('MEEZAN_GTM_ID', 'GTM-55SCHR32'),
         'categories' => [
             'property-for-sale' => ['label' => 'Property for Sale', 'purpose' => 'sale', 'group' => null, 'types' => null],
             'property-for-rent' => ['label' => 'Property for Rent', 'purpose' => 'rent', 'group' => null, 'types' => null],
